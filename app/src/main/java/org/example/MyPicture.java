@@ -42,6 +42,7 @@ public class MyPicture {
         SimpleGraphics.setOutlineColor("black");
         SimpleGraphics.setLineThickness(2);
         SimpleGraphics.drawZigZagCurve(birdPoints);
+        
 
         // ----- Grassy hill (one big circle whose top edge forms the horizon curve) -----
         SimpleGraphics.setFillColor("#78cc00");
@@ -71,10 +72,23 @@ public class MyPicture {
         SimpleGraphics.fillCircle(30, 300, 45);
         SimpleGraphics.setFillColor("#c0392b");
         SimpleGraphics.fillTriangle(0, 265, 45, 285, 0, 315);
-
+        drawGrass();
         drawRabbit();
     }
+    // ----- Spiky grass -----
+    private static void drawGrass() {
+        SimpleGraphics.setOutlineColor("#237a00");
+        SimpleGraphics.setLineThickness(3);
 
+        for (int x = 0; x <= 736; x += 18) {
+            double grassY = 520 - 25 * Math.sin(x * 0.02);
+
+            SimpleGraphics.drawLine(x, grassY, x + 7, grassY - 18);
+            SimpleGraphics.drawLine(x + 7, grassY - 18, x + 10, grassY);
+            SimpleGraphics.drawLine(x + 10, grassY, x + 16, grassY - 14);
+            SimpleGraphics.drawLine(x + 16, grassY - 14, x + 18, grassY);
+        }
+    }
     // ----- The meditating rabbit -----
     private static void drawRabbit() {
         String cream = "#fbf0d2";
