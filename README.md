@@ -1,3 +1,14 @@
+# My Rabbit
+
+This is the Intended Photo:
+
+![alt text](716189910_1004639131933407_4571398680001672589_n.png)
+
+This is my current drawing:
+
+![alt text](image.png)
+---
+
 # SimpleGraphics (Java / JavaFX)
 
 Starter code for creating a static image with JavaFX's Canvas — the Java version of the tessellation
