@@ -62,6 +62,31 @@ public class MyPicture {
         drawRabbit();
     }
 
+        // ----- Cloud (a cluster of overlapping circles plus a flat "tail") -----
+        SimpleGraphics.setFillColor("white");
+        SimpleGraphics.fillCircle(350, 135, 30);
+        SimpleGraphics.fillCircle(390, 120, 45);
+        SimpleGraphics.fillCircle(430, 95, 55);
+        SimpleGraphics.fillCircle(480, 110, 48);
+        SimpleGraphics.fillCircle(520, 125, 35);
+        SimpleGraphics.fillRectangle(230, 150, 360, 12);
+        SimpleGraphics.setOutlineColor("black");
+        SimpleGraphics.setLineThickness(2);
+        SimpleGraphics.drawLine(230, 150, 590, 150);
+        SimpleGraphics.drawLine(230, 162, 590, 162);
+
+        // ----- Tiny bird, far off in the sky -----
+        List<double[]> birdPoints = List.of(
+            new double[]{678, 58},
+            new double[]{686, 50},
+            new double[]{694, 58},
+            new double[]{702, 50},
+            new double[]{710, 58}
+        );
+        SimpleGraphics.setOutlineColor("black");
+        SimpleGraphics.setLineThickness(2);
+        SimpleGraphics.drawZigZagCurve(birdPoints);
+        
     // ================================ background ================================
 
     /** Sky: a pale band along the horizon fading up into a stronger blue. */
@@ -93,6 +118,13 @@ public class MyPicture {
         }
     }
 
+        // ----- Small rolled mat resting against the tree -----
+        SimpleGraphics.setFillColor("#c9b48f");
+        SimpleGraphics.fillCircle(30, 300, 45);
+        SimpleGraphics.setFillColor("#c0392b");
+        SimpleGraphics.fillTriangle(0, 265, 45, 285, 0, 315);
+        drawGrass();
+        drawRabbit();
     /** A single bird, far enough away to be two pen strokes. */
     private static void drawBird() {
         SimpleGraphics.setOutlineColor(INK);
@@ -120,7 +152,55 @@ public class MyPicture {
         SimpleGraphics.setLineThickness(3.5);
         SimpleGraphics.drawSmoothCurve(horizon);
     }
+    // ----- Spiky grass -----
+    private static void drawGrass() {
+        SimpleGraphics.setOutlineColor("#237a00");
+        SimpleGraphics.setLineThickness(3);
 
+        for (int x = 0; x <= 736; x += 18) {
+            double grassY = 520 - 25 * Math.sin(x * 0.02);
+
+            SimpleGraphics.drawLine(x, grassY, x + 7, grassY - 18);
+            SimpleGraphics.drawLine(x + 7, grassY - 18, x + 10, grassY);
+            SimpleGraphics.drawLine(x + 10, grassY, x + 16, grassY - 14);
+            SimpleGraphics.drawLine(x + 16, grassY - 14, x + 18, grassY);
+        }
+    }
+    // ----- The meditating rabbit -----
+    private static void drawRabbit() {
+        String cream = "#fbf0d2";
+        String innerEarPink = "#f6cdd2";
+        String blush = "#f5c4ce";
+
+        // Long droopy arms reaching up into an "OK sign" beside the head. Each arm is
+        // drawn as a thick black curve first, then a slightly thinner cream curve on top,
+        // which leaves a black border showing around the cream "tube".
+        List<double[]> leftArm = List.of(
+            new double[]{215, 345}, new double[]{110, 405},
+            new double[]{75, 345}, new double[]{80, 300}
+        );
+        List<double[]> rightArm = List.of(
+            new double[]{515, 345}, new double[]{620, 405},
+            new double[]{655, 345}, new double[]{650, 300}
+        );
+        SimpleGraphics.setOutlineColor("black");
+        SimpleGraphics.setLineThickness(34);
+        SimpleGraphics.drawSmoothCurve(leftArm);
+        SimpleGraphics.drawSmoothCurve(rightArm);
+        SimpleGraphics.setOutlineColor(cream);
+        SimpleGraphics.setLineThickness(26);
+        SimpleGraphics.drawSmoothCurve(leftArm);
+        SimpleGraphics.drawSmoothCurve(rightArm);
+
+        // Hands: a filled circle for the palm, a small ring for the "OK" finger loop,
+        // and two short lines for the extended fingers.
+        SimpleGraphics.setFillColor(cream);
+        SimpleGraphics.fillCircle(80, 295, 22);
+        SimpleGraphics.fillCircle(650, 295, 22);
+        SimpleGraphics.setOutlineColor("black");
+        SimpleGraphics.setLineThickness(3);
+        SimpleGraphics.drawCircle(80, 295, 22);
+        SimpleGraphics.drawCircle(650, 295, 22);
     /** Little tufts of darker grass, thinning out and shrinking towards the horizon. */
     private static void drawGrassTufts() {
         Random rng = new Random(7);       // fixed seed: the same scatter every run
