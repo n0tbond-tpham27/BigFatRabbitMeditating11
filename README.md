@@ -66,15 +66,25 @@ SimpleGraphics.setLineThickness(2);       // thickness of lines/borders
 
 ```java
 SimpleGraphics.fillBackground("white");
+SimpleGraphics.fillBackgroundGradient("#71e8ff", "#b7f2fd");   // top colour fading to bottom
+SimpleGraphics.fillGradientRectangle(x, y, width, height, topColor, bottomColor);
 SimpleGraphics.drawLine(x1, y1, x2, y2);
 SimpleGraphics.fillCircle(centerX, centerY, radius);
 SimpleGraphics.drawCircle(centerX, centerY, radius);
+SimpleGraphics.fillEllipse(centerX, centerY, radiusX, radiusY);
+SimpleGraphics.drawEllipse(centerX, centerY, radiusX, radiusY);
 SimpleGraphics.fillTriangle(x1, y1, x2, y2, x3, y3);
 SimpleGraphics.drawTriangle(x1, y1, x2, y2, x3, y3);
 SimpleGraphics.fillRectangle(x, y, width, height);
 SimpleGraphics.drawRectangle(x, y, width, height);
-SimpleGraphics.drawCurve(pointsList);
+SimpleGraphics.drawZigZagCurve(pointsList);    // straight lines from point to point
+SimpleGraphics.drawSmoothCurve(pointsList);    // a curve bending through every point
+SimpleGraphics.fillSmoothShape(pointsList);    // same curve, closed up and filled in
+SimpleGraphics.drawSmoothShape(pointsList);    // same closed curve, outline only
 ```
+
+A `pointsList` is a list of `double[]{x, y}` pairs, e.g.
+`List.of(new double[]{100, 150}, new double[]{300, 200}, new double[]{200, 350})`.
 
 Colors can be given as names (`"red"`, `"cyan"`, `"magenta"`, ...) or hex codes (`"#c7c1c1"`).
 

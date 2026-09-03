@@ -6,6 +6,11 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.layout.StackPane;
 import javafx.scene.paint.Color;
+import javafx.scene.paint.CycleMethod;
+import javafx.scene.paint.LinearGradient;
+import javafx.scene.paint.Stop;
+import javafx.scene.shape.StrokeLineCap;
+import javafx.scene.shape.StrokeLineJoin;
 import javafx.stage.Stage;
 
 import java.util.HashMap;
@@ -58,6 +63,10 @@ public class SimpleGraphics extends Application {
     public void start(Stage stage) {
         Canvas canvas = new Canvas(canvasWidth, canvasHeight);
         gc = canvas.getGraphicsContext2D();
+        // Rounded ends/corners: thick lines then read as soft cartoon strokes rather
+        // than tubes cut off square.
+        gc.setLineCap(StrokeLineCap.ROUND);
+        gc.setLineJoin(StrokeLineJoin.ROUND);
 
         StackPane root = new StackPane(canvas);
         stage.setScene(new Scene(root, canvasWidth, canvasHeight));
@@ -131,6 +140,33 @@ public class SimpleGraphics extends Application {
         gc.strokeRect(x, y, width, height);
     }
 
+    /** Draws a solid ellipse given its center point and its horizontal/vertical radii. */
+    public static void fillEllipse(double centerX, double centerY, double radiusX, double radiusY) {
+        gc.fillOval(centerX - radiusX, centerY - radiusY, radiusX * 2, radiusY * 2);
+    }
+
+    /** Draws an empty ellipse outline given its center point and its horizontal/vertical radii. */
+    public static void drawEllipse(double centerX, double centerY, double radiusX, double radiusY) {
+        gc.strokeOval(centerX - radiusX, centerY - radiusY, radiusX * 2, radiusY * 2);
+    }
+
+    /**
+     * Fills the whole canvas with a top-to-bottom fade between two colors -- handy for
+     * skies, which are rarely one flat color.
+     */
+    public static void fillBackgroundGradient(String topColorName, String bottomColorName) {
+        fillGradientRectangle(0, 0, canvasWidth, canvasHeight, topColorName, bottomColorName);
+    }
+
+    /** Fills a rectangle with a top-to-bottom fade between two colors. */
+    public static void fillGradientRectangle(double x, double y, double width, double height,
+                                             String topColorName, String bottomColorName) {
+        gc.setFill(new LinearGradient(
+            0, y, 0, y + height, false, CycleMethod.NO_CYCLE,
+            new Stop(0, toColor(topColorName)), new Stop(1, toColor(bottomColorName))));
+        gc.fillRect(x, y, width, height);
+    }
+
     /**
      * Draws a curve that connects a list of points, in order. Points are given as a
      * list of double[]{x, y} pairs, e.g.:
@@ -184,6 +220,49 @@ public class SimpleGraphics extends Application {
         }
  
         gc.stroke();
+    }
+
+    /**
+     * Draws a solid blob whose edge is a smooth closed curve running through every point
+     * given (the list does NOT need to repeat its first point -- the shape is closed for
+     * you). This is the workhorse for organic outlines: bodies, ears, clouds, leaves.
+     */
+    public static void fillSmoothShape(List<double[]> points) {
+        if (points.size() < 3) return;
+        traceClosedSmoothPath(points);
+        gc.fill();
+    }
+
+    /** Same shape as fillSmoothShape, but only its outline is drawn. */
+    public static void drawSmoothShape(List<double[]> points) {
+        if (points.size() < 3) return;
+        traceClosedSmoothPath(points);
+        gc.stroke();
+    }
+
+    /**
+     * Shared by fillSmoothShape/drawSmoothShape: lays down a closed Catmull-Rom spline
+     * (the same curve drawSmoothCurve uses, but with the ends joined so the seam bends
+     * as smoothly as everywhere else).
+     */
+    private static void traceClosedSmoothPath(List<double[]> points) {
+        int n = points.size();
+        gc.beginPath();
+        gc.moveTo(points.get(0)[0], points.get(0)[1]);
+        for (int i = 0; i < n; i++) {
+            double[] p0 = points.get((i - 1 + n) % n);
+            double[] p1 = points.get(i);
+            double[] p2 = points.get((i + 1) % n);
+            double[] p3 = points.get((i + 2) % n);
+
+            double cp1x = p1[0] + (p2[0] - p0[0]) / 6.0;
+            double cp1y = p1[1] + (p2[1] - p0[1]) / 6.0;
+            double cp2x = p2[0] - (p3[0] - p1[0]) / 6.0;
+            double cp2y = p2[1] - (p3[1] - p1[1]) / 6.0;
+
+            gc.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, p2[0], p2[1]);
+        }
+        gc.closePath();
     }
 
     // ----- color helpers -----
